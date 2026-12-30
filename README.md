@@ -36,3 +36,52 @@ focus-jury-orchestrator/
 ├── LICENSE
 ├── README.md
 └── SKILL.md                  # Canonical universal skill (Claude & Gemini)
+```
+
+## License
+MIT
+
+---
+
+# focus-jury-orchestrator (v2) — Português
+
+Skill universal em Markdown para orquestrar projetos com IA com foco rígido, contexto restrito ao projeto, mapeamento automático de skills e auditoria independente por um **Júri em três papéis** (Promotoria, Defesa e Juiz).
+
+## Principais Recursos
+* **Ativação explícita (`/focus`):** controla o estado do projeto com o prefixo canário `CEO [FOCUS: PHASE X]`.
+* **Contexto restrito ao projeto:** mantém memórias externas fora por padrão; só pede permissão para buscar trechos relevantes de conversas anteriores após a aprovação da Fase 1.
+* **Mapeamento inteligente de skills:** verifica primeiro as skills já instaladas e só sugere repositórios externos no GitHub se houver uma lacuna real.
+* **Júri independente:** Promotoria rigorosa (evidência, impacto, gravidade e correção sugerida), Defesa baseada em fatos e Juiz emitindo vereditos claros (`BLOCKED`, `CONDITIONAL PASS`, `PASS`).
+* **Controle total de critérios:** adicione, liste (incluindo critérios da Promotoria) e remova regras via `/focus criteria`.
+
+## Comandos
+* `/focus "<projeto>"` — Inicia a Fase 1 (Planejamento).
+* `/focus criteria add <critério>` — Adiciona um critério personalizado para o Júri na Fase 2.
+* `/focus criteria list` — Lista todos os critérios ativos (usuário + Promotoria).
+* `/focus criteria remove <id ou nome>` — Remove qualquer critério ativo.
+* `/focus status` — Exibe a fase atual, rodadas de retrabalho usadas e critérios ativos.
+* `/focus pause` / `/focus resume` — Congela e retoma a sessão para microajustes com baixo consumo de tokens.
+* `/focus off` — Saída de emergência: aborta a sessão e limpa o estado.
+
+## Compatibilidade
+* **Claude / Gemini:** use o `SKILL.md` da raiz diretamente (padrão aberto Agent Skills com frontmatter YAML).
+* **Muse:** siga as instruções de instalação em `adapters/muse/README.md`.
+* **ChatGPT:** compatível via instruções manuais; um adaptador dedicado pode ser adicionado se necessário.
+
+## Estrutura do Repositório
+```text
+focus-jury-orchestrator/
+├── adapters/
+│   └── muse/
+│       ├── README.md         # Instruções de instalação no Muse
+│       └── skill.yaml        # Metadados do Muse
+├── references/
+│   ├── jury-rubric.md        # Papéis, regras e vereditos do Júri
+│   └── report-template.md    # Template obrigatório do relatório final
+├── LICENSE
+├── README.md
+└── SKILL.md                  # Skill universal canônica (Claude & Gemini)
+```
+
+## Licença
+MIT
