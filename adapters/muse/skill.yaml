@@ -1,0 +1,5 @@
+name: focus-jury-orchestrator
+description: Explicit /focus two-phase project orchestrator with project-scoped context, skill mapping, and independent three-role Jury (Prosecution, Defense, Judge).
+version: 2.0.0
+include_in_prompt: true
+entrypoint: SKILL.md
