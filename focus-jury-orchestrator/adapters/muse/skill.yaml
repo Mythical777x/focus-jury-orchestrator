@@ -1,5 +1,0 @@
-name: "focus_jury_orchestrator"
-title: "Focus Jury Orchestrator"
-description: "Use only when the user explicitly invokes /focus for a two-phase project workflow with project-scoped context, skill mapping, independent QA, and a three-role Jury."
-category: "Work and knowledge"
-include_in_prompt: true
