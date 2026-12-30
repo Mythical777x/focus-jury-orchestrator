@@ -1,27 +1,38 @@
-# Focus Jury Orchestrator (`/focus`)
+# focus-jury-orchestrator (v2)
 
-A lightweight, Markdown-based Agent Skill (`SKILL.md`) that turns any compatible AI assistant into a strict, two-phase multi-agent orchestrator—triggered exclusively by `/focus`.
+A universal Markdown skill for orchestrating AI projects with strict focus, project-scoped context, automatic skill mapping, and independent auditing by a **three-role Jury** (Prosecution, Defense, and Judge).
 
 ## Key Features
+* **Explicit activation (`/focus`):** tracks project state with a `CEO [FOCUS: PHASE X]` canary prefix.
+* **Project-scoped context:** excludes unrelated external memory by default; only asks to pull relevant snippets from past chats after Phase 1 approval.
+* **Smart skill mapping:** inventories installed skills first and suggests external GitHub repositories only for real gaps.
+* **Independent Jury:** strict Prosecution (evidence, impact, severity, suggested fix), evidence-based Defense, and a Judge issuing clear verdicts (`BLOCKED`, `CONDITIONAL PASS`, `PASS`).
+* **Full criteria control:** add, list (including Prosecution criteria), and remove rules via `/focus criteria`.
 
-- **Explicit Activation (`/focus`):** Never triggers on casual questions, saving tokens.
-- **Hallucination / Drift Canary (`CEO`):** Requires the AI to start every response addressing the user as `CEO`, making context drift immediately noticeable.
-- **Strict Honesty Rule:** Prohibits fabricating facts, links, star counts, or unexecuted test results.
-- **Fresh-Context Isolation:** Keeps subagent briefings minimal and isolated to the current session.
-- **Skill Assignment & Repo Suggestions:** Before planning, asks which existing or new skills to assign to each specialist and suggests relevant GitHub repositories.
-- **Two-Phase Jury Pipeline:**
-  1. **Phase 1 (Pre-Execution):** Chief Planner outlines the plan and the Jury (Defense, Prosecution, Judge) delivers a Pros & Cons report for user approval.
-  2. **Phase 2 (Execution & Audit):** Specialists build, QA tests, Manager audits, and the Jury issues the final verdict (`APPROVED`, `APPROVED WITH RESERVATIONS`, or `REJECTED`).
-- **Rework Cap & Final Report:** Limits automatic revisions to 2 cycles and always outputs a diagnostic report with root causes and prompt improvement tips.
+## Commands
+* `/focus "<project>"` — Starts Phase 1 (Planning).
+* `/focus criteria add <criterion>` — Adds a custom Jury criterion in Phase 2.
+* `/focus criteria list` — Lists all active criteria (user + Prosecution).
+* `/focus criteria remove <id or name>` — Removes any active criterion.
+* `/focus status` — Shows current phase, rework rounds used, and active criteria.
+* `/focus pause` / `/focus resume` — Freezes and resumes for low-token micro-adjustments.
+* `/focus off` — Emergency exit: aborts the session and clears state.
 
-## How to Use
+## Compatibility
+* **Claude / Gemini:** use the root `SKILL.md` directly (open Agent Skills standard with YAML frontmatter).
+* **Muse:** follow the installation steps in `adapters/muse/README.md`.
+* **ChatGPT:** compatible via manual instructions; a dedicated adapter can be added if needed.
 
-1. Copy the contents of `SKILL.md` into your AI assistant's custom instructions, project rules, or Agent Skills folder.
-2. Trigger the workflow in chat:
-   ```text
-   /focus <describe your complex project or decision>
-   ```
-
-## License
-
-MIT License.
+## Repository Structure
+```text
+focus-jury-orchestrator/
+├── SKILL.md                  # Canonical universal skill (Claude & Gemini)
+├── README.md
+├── LICENSE
+├── references/
+│   ├── jury-rubric.md        # Jury roles, rules & verdicts
+│   └── report-template.md    # Mandatory final report template
+└── adapters/
+    └── muse/
+        ├── skill.yaml        # Muse metadata
+        └── README.md         # Muse install instructions
