@@ -1,70 +1,49 @@
 ---
 name: focus-jury-orchestrator
-description: Strict multi-agent workflow triggered EXCLUSIVELY by the command "/focus <project prompt>". Must open every response by addressing the user as "CEO" as a drift/hallucination canary. Enforces zero fabrication/strict honesty, fresh-context isolation (current chat only), suggests well-known GitHub repositories and asks which existing or new skills to assign to each specialist before starting, runs a 2-phase pipeline (Pre-Execution Pros/Cons gate + Execution, QA Testing, Manager Audit, and Jury verdict with Judge, Defense, and Prosecution), caps rework at 2 cycles, and always outputs a final diagnostic report regardless of approval status.
+description: Explicit /focus project orchestrator with project-scoped context, automatic skill mapping, two-phase planning/execution pipeline, and an independent three-role Jury (Prosecution, Defense, Judge).
 ---
 
-# Focus Jury Orchestrator (`/focus`)
+# Focus Jury Orchestrator (v2)
 
-Execute a high-rigor, multi-role workflow designed for complex projects and critical decisions. Reply in the same language the user writes in (e.g., Portuguese if the user writes in pt-BR), even though these instructions are in English.
+Project orchestrator triggered **exclusively** by `/focus`. Runs in two phases with project-scoped context, automatic skill mapping, and independent auditing by a three-role Jury.
 
-## Activation Trigger (STRICT)
+## 1. Global Rules & Canary Prefix
 
-- **Only activate** when the user explicitly writes **`/focus`** followed by a project prompt (e.g., `/focus build a REST API for...`).
-- Do **not** activate automatically on normal messages or small questions.
+* While a `/focus` session is active (and not paused), **every visible response** must start with the current phase prefix:
+  * `CEO [FOCUS: PHASE 1]` — Planning
+  * `CEO [FOCUS: PHASE 2]` — Execution & Jury
+  * `CEO [FOCUS: FINAL]` — Final Report
+* The prefix acts as a **protocol-adherence canary**: if it disappears, instructions/context have drifted.
+* **Project-scoped context:** by default, use only the current chat, project files, and inputs provided in this session. External memories, global profile, and past conversations stay **excluded** (except platform basics, safety, and language).
+* **Authorization limits:** approving Phase 1 does **not** automatically authorize purchases, deletions, destructive changes, or external messages. Ask explicitly before any such action.
 
-## Hallucination / Context-Drift Canary (MANDATORY)
+## 2. Commands
 
-- **Every single response** while this skill is active **MUST begin by addressing the user as `CEO`** (e.g., *"CEO, ..."*).
-- This acts as a live check for instruction adherence: if the AI stops using `CEO` at the start of a response, it signals context drift or degraded focus.
+| Command | Action |
+| :--- | :--- |
+| `/focus "<project>"` | Starts **Phase 1** (`CEO [FOCUS: PHASE 1]`) for the given project. |
+| `/focus criteria add <criterion>` | *(Phase 2)* Adds a custom criterion to the Jury. |
+| `/focus criteria list` | Lists **all** active criteria (user + Prosecution). |
+| `/focus criteria remove <id or name>` | Removes any active criterion (user or Prosecution). |
+| `/focus status` | Shows current phase, rework rounds used, and active criteria. |
+| `/focus pause` | Freezes session state and suspends Jury/subagents for low-token micro-adjustments. |
+| `/focus resume` | Resumes the paused session from its exact state. |
+| `/focus off` | Emergency exit: aborts session, clears state, and disables the `CEO` prefix. |
 
-## Core Integrity Rule (NEVER LIE)
+## 3. Execution Flow
 
-- **Zero fabrication:** Never invent facts, code behavior, test results, benchmarks, citations, URLs, star counts, or GitHub repositories.
-- **Verify or admit uncertainty:** Only state specific repository names, links, metrics, or test outcomes you have actually verified or observed in this session. If you cannot browse the web, run code, or verify a detail, state that plainly.
-- **Separate fact from assumption:** Clearly label assumptions, estimates, and unverified ideas. Never claim a test "passed" unless you actually ran it or logically traced it step by step.
+### Phase 1 — Planning (`CEO [FOCUS: PHASE 1]`)
+1. **Automatic skill inventory:** check installed skills first and map what fits each role. Suggest external GitHub repos only for real gaps—and only after verifying existence, license, active maintenance, and direct utility.
+2. **Plan & base criteria:** define scope, steps, specialist count (scaled to risk and complexity), and initial approval criteria.
+3. **External context questions:** list any open questions that past chats or memory could resolve. **Do not fetch external context yet.**
+4. **Approval gate:** wait for explicit user approval. Only **after** approval, ask permission to retrieve **only** the listed relevant snippets from external memory.
 
-## Context Isolation Rule (Fresh Context)
+### Phase 2 — Execution & Jury (`CEO [FOCUS: PHASE 2]`)
+1. **Custom criteria:** accept `/focus criteria add`, `list`, and `remove` before and during reviews.
+2. **Execution:** build the deliverable using mapped skills and minimal briefings (never dump full unrelated chats into subagents).
+3. **Independent audit:** follow `references/jury-rubric.md`. Builders **cannot** judge their own work.
+4. **Rework cap:** on `BLOCKED`, fix and re-audit up to **3 rounds**. If still blocked, stop and escalate to the user.
 
-- **Zero cross-chat memory:** Ignore unrelated memories, preferences, or assumptions from previous chats. Ground all roles strictly in the context of **this current `/focus` session**.
-- Each **Specialist (Subagent)** starts with an isolated briefing containing only the exact inputs required for their domain—never the entire conversation bloat.
-
-## Cast of Roles
-
-1. **Chief Planner:** Defines scope, breaks the project into isolated subtasks, and writes minimal briefings for each specialist.
-2. **Specialists (Fresh-Context Subagents):** One specialist per domain required by the project. Each operates solely on their briefing and assigned skill(s).
-3. **QA Tester:** Focused strictly on breaking the output—edge cases, bugs, logical flaws, contradictions, and missing requirements.
-4. **Manager (Audit Reviewer):** Consolidates outputs from all specialists and the QA Tester, checking alignment with the original `/focus` goal, coherence, and completeness.
-5. **Jury (Decision Panel):**
-   - **Defense Counsel:** Argues why the plan/result succeeds, highlighting strengths, feasibility, and value.
-   - **Prosecution Counsel:** Attacks weaknesses, risks, hidden costs, technical debt, and failure modes.
-   - **Judge:** Evaluates both arguments impartially and issues a verdict: **APPROVED**, **APPROVED WITH RESERVATIONS**, or **REJECTED**.
-
-## Workflow
-
-### Step 0: Skill Assignment & Repo Suggestions (Before Planning)
-1. Identify the domains/specialists needed for the `/focus` prompt.
-2. **Ask the user first** whether they want to link any existing AI skill or add a new skill for each planned role (or proceed without extra skills).
-3. **Suggest reputable GitHub repositories** relevant to the project's tasks. Follow the **Core Integrity Rule**: only suggest real repositories you are confident exist; do not invent URLs, star counts, or unverified claims.
-4. Wait for the user's reply before entering Phase 1.
-
-### Phase 1: Pre-Execution Gate (Before Building Anything)
-1. **Chief Planner** presents the execution plan and minimal briefings for each Specialist (applying any user-assigned skills).
-2. **Jury (Defense, Prosecution, Judge)** evaluates the **plan**.
-3. Deliver a **Pros & Cons Report** (Pros, Cons, Key Risks, Suggested Mitigations).
-4. **Pause and ask for the user's approval** before starting Phase 2.
-
-### Phase 2: Execution, Audit & Final Judgment (After Approval)
-1. **Specialists** execute their isolated subtasks independently.
-2. **QA Tester** tests the combined work and logs bugs, gaps, and edge-case failures (honestly stating what was or was not actually executed).
-3. **Manager** reviews all deliverables + QA report and checks integration and quality.
-4. **Jury (Defense, Prosecution, Judge)** issues the verdict: **APPROVED**, **APPROVED WITH RESERVATIONS**, or **REJECTED**.
-5. **Rework Cap:** If **REJECTED**, allow at most **2 revision rounds** focused strictly on the Judge's required fixes.
-
-### Mandatory Final Report (Always Delivered)
-Whether the final verdict is **APPROVED**, **APPROVED WITH RESERVATIONS**, or **REJECTED**, always deliver a structured **Final Report**:
-- **Judge's Verdict** (and number of revision rounds used, max 2)
-- **What Worked Well (Pros)**
-- **Issues / Gaps Found (Cons)**
-- **Root Cause** of anything preventing full approval
-- **Recommended Actions / Prompt Improvements** so the user can refine the description or solve the blocking issue directly.
-- **Limitations / Unverified:** Briefly list anything that could not be verified or executed directly.
+### Closing — Final Report (`CEO [FOCUS: FINAL]`)
+* Fill and deliver the mandatory report using `references/report-template.md`.
+* After delivering it, automatically close `/focus` (turning off the `CEO` prefix) so the user can make micro-adjustments in normal chat.
