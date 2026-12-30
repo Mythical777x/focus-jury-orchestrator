@@ -23,6 +23,15 @@ A universal Markdown skill for orchestrating AI projects with strict focus, proj
 * **Muse:** follow the installation steps in `adapters/muse/README.md`.
 * **ChatGPT:** compatible via manual instructions; a dedicated adapter can be added if needed.
 
+## Installation
+* **Claude / Gemini:** copy or import the root `SKILL.md` and the `references/` folder into your skills directory (or upload/paste `SKILL.md` directly in your project/custom instructions).
+* **Muse:**
+  1. Create a `focus_jury_orchestrator/` directory.
+  2. Copy `adapters/muse/skill.yaml` into it.
+  3. Copy the root `SKILL.md` **removing the top YAML frontmatter block** (`--- ... ---`).
+  4. Copy the `references/` folder into `focus_jury_orchestrator/`.
+* **ChatGPT:** paste the body of `SKILL.md` (along with the rules from `references/jury-rubric.md` if needed) into Custom Instructions or a Custom GPT.
+
 ## Repository Structure
 ```text
 focus-jury-orchestrator/
@@ -67,6 +76,15 @@ Skill universal em Markdown para orquestrar projetos com IA com foco rígido, co
 * **Claude / Gemini:** use o `SKILL.md` da raiz diretamente (padrão aberto Agent Skills com frontmatter YAML).
 * **Muse:** siga as instruções de instalação em `adapters/muse/README.md`.
 * **ChatGPT:** compatível via instruções manuais; um adaptador dedicado pode ser adicionado se necessário.
+
+## Instalação
+* **Claude / Gemini:** copie ou importe o `SKILL.md` da raiz e a pasta `references/` para o seu diretório de skills (ou envie/cole o `SKILL.md` diretamente nas instruções do projeto).
+* **Muse:**
+  1. Crie uma pasta `focus_jury_orchestrator/`.
+  2. Copie `adapters/muse/skill.yaml` para dentro dela.
+  3. Copie o `SKILL.md` da raiz **removendo o bloco YAML do topo** (`--- ... ---`).
+  4. Copie a pasta `references/` para dentro de `focus_jury_orchestrator/`.
+* **ChatGPT:** cole o conteúdo do `SKILL.md` (junto com as regras de `references/jury-rubric.md`, se precisar) nas Instruções Personalizadas ou em um GPT personalizado.
 
 ## Estrutura do Repositório
 ```text
