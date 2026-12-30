@@ -26,13 +26,13 @@ A universal Markdown skill for orchestrating AI projects with strict focus, proj
 ## Repository Structure
 ```text
 focus-jury-orchestrator/
-├── SKILL.md                  # Canonical universal skill (Claude & Gemini)
-├── README.md
-├── LICENSE
+├── adapters/
+│   └── muse/
+│       ├── README.md         # Muse install instructions
+│       └── skill.yaml        # Muse metadata
 ├── references/
 │   ├── jury-rubric.md        # Jury roles, rules & verdicts
 │   └── report-template.md    # Mandatory final report template
-└── adapters/
-    └── muse/
-        ├── skill.yaml        # Muse metadata
-        └── README.md         # Muse install instructions
+├── LICENSE
+├── README.md
+└── SKILL.md                  # Canonical universal skill (Claude & Gemini)
